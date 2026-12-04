@@ -19,6 +19,11 @@
   <a href="https://sightradar.com/docs"><img src="https://img.shields.io/badge/docs-sightradar.com-ffce4a" alt="Documentation"></a>
 </p>
 
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/sightradar-hq/sightradar-mcp"><img src="https://glama.ai/mcp/servers/sightradar-hq/sightradar-mcp/badges/score.svg" alt="sightradar-hq/sightradar-mcp MCP server"></a>
+  <a href="https://glama.ai/mcp/connectors/io.github.sightradar-hq/sightradar-mcp"><img src="https://glama.ai/mcp/connectors/io.github.sightradar-hq/sightradar-mcp/badges/score.svg" alt="SightRadar Face Recognition API MCP MCP connector"></a>
+</p>
+
 ---
 
 There are two ways to connect. Both expose the same tools.
