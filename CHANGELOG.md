@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Name: the server is now "SightRadar Face Recognition API MCP Server" in the README, the npm description, the MCP Registry entry (`title`) and the `initialize` server title. No tool or behaviour changes.
+
 ## 0.1.1
 
 - `delete_collection`: an `immediate` or `compliance` erase of a collection that still holds faces or selfies now answers `confirmation_required` until `confirm_erase=true`. The API skips its own confirmation for those flags, so one call could erase a full collection.

@@ -7,10 +7,10 @@
   </a>
 </p>
 
-<h1 align="center">SightRadar MCP Server</h1>
+<h1 align="center">SightRadar Face Recognition API MCP Server</h1>
 
 <p align="center">
-  Face recognition for AI assistants. Index event photos, find every photo a person appears in from one selfie, run batches, manage webhooks and billing, all from Claude, ChatGPT, Cursor, VS Code or any <a href="https://modelcontextprotocol.io">MCP</a> client.
+  The official MCP server for the <a href="https://sightradar.com">SightRadar face recognition API</a>. Index event photos, find every photo a person appears in from one selfie, run batches, manage webhooks and billing, all from Claude, ChatGPT, Cursor, VS Code or any <a href="https://modelcontextprotocol.io">MCP</a> client.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://glama.ai/mcp/servers/sightradar-hq/sightradar-mcp"><img src="https://glama.ai/mcp/servers/sightradar-hq/sightradar-mcp/badges/score.svg" alt="sightradar-hq/sightradar-mcp MCP server"></a>
-  <a href="https://glama.ai/mcp/connectors/io.github.sightradar-hq/sightradar-mcp"><img src="https://glama.ai/mcp/connectors/io.github.sightradar-hq/sightradar-mcp/badges/score.svg" alt="SightRadar Face Recognition API MCP MCP connector"></a>
+  <a href="https://glama.ai/mcp/connectors/io.github.sightradar-hq/sightradar-mcp"><img src="https://glama.ai/mcp/connectors/io.github.sightradar-hq/sightradar-mcp/badges/score.svg" alt="SightRadar Face Recognition API MCP Server connector"></a>
 </p>
 
 ---
