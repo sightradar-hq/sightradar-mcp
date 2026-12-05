@@ -1,20 +1,22 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.sightradar-hq/sightradar-mcp",
-  "title": "SightRadar",
-  "description": "Face recognition: index photos, find a person's photos from a selfie, batches, webhooks, billing.",
+  "title": "SightRadar Face Recognition API",
+  "description": "Face recognition API MCP server: find a person in photos from one selfie, compare and detect faces.",
   "websiteUrl": "https://sightradar.com",
   "repository": {
     "url": "https://github.com/sightradar-hq/sightradar-mcp",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "sightradar-mcp",
-      "version": "0.1.1",
-      "transport": { "type": "stdio" },
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      },
       "environmentVariables": [
         {
           "name": "SIGHTRADAR_API_KEY",

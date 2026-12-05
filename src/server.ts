@@ -58,7 +58,7 @@ export function createSightRadarServer(opts: CreateServerOptions): McpServer {
   const server = new McpServer(
     {
       name: SERVER_NAME,
-      title: "SightRadar",
+      title: "SightRadar Face Recognition API",
       version: VERSION,
       websiteUrl: "https://sightradar.com",
       icons: [{ src: "https://sightradar.com/favicon.ico", mimeType: "image/x-icon" }],
