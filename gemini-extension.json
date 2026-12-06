@@ -1,0 +1,10 @@
+{
+  "name": "sightradar",
+  "version": "0.1.2",
+  "description": "SightRadar Face Recognition API MCP Server: find a person in photos from one selfie, compare and detect faces.",
+  "mcpServers": {
+    "sightradar": {
+      "httpUrl": "https://mcp.sightradar.com/mcp"
+    }
+  }
+}

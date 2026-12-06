@@ -47,6 +47,7 @@ Add `https://mcp.sightradar.com/mcp` as a custom connector. On first use your br
   { "mcpServers": { "sightradar": { "url": "https://mcp.sightradar.com/mcp" } } }
   ```
 
+- **Gemini CLI**: `gemini extensions install https://github.com/sightradar-hq/sightradar-mcp`
 - **Kiro**: [Add to Kiro](https://kiro.dev/launch/mcp/add?name=sightradar&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.sightradar.com%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D) (one click), or add the same `url` to your Kiro MCP config.
 
 Prefer an API key? Send it as a header instead of signing in:
