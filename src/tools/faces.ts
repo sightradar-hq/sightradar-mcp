@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { seg, type SightRadarApi } from "../client.js";
 import { imageSchemaShape, loadImage, toForm, ImageInputError, type ImageArgs, type ImageCapabilities } from "../images.js";
-import { defineTool, dropUndefined, pathId, COMPUTE, WRITE } from "./define.js";
+import { defineTool, dropUndefined, pathId, COMPUTE, DESTRUCTIVE, WRITE } from "./define.js";
 
 // Billable face operations. Prices are in credits; 100,000 credits = US$1.
 
@@ -51,7 +51,7 @@ export const faceTools = [
     scope: "write",
     title: "Index a photo",
     description:
-      "Detect every face in a photo and store them in a collection so they can be found later by search_faces. Returns each face's point_id, bounding box (ratios of image width/height), detection score and pixel size. Faces below the quality gate (det_score < 0.6 or under 24 px) are counted as rejected. Indexing the same photo_id twice fails with already_indexed unless override=true. Use a photo_id that is unique across all your collections: on some older accounts photo ids are shared between collections, so reusing one moves its faces out of the other collection (or is refused with photo_id_in_other_collection). The collection is created if missing. Costs 93 credits.",
+      "Detect every face in a photo and store them in a collection so they can be found later by search_faces. Returns each face's point_id, bounding box (ratios of image width/height), detection score and pixel size. Faces below the quality gate (det_score < 0.6 or under 24 px) are counted as rejected. Indexing the same photo_id twice fails with already_indexed; replacing a photo's faces is reindex_photo (needs the delete permission). Use a photo_id that is unique across all your collections: on some older accounts photo ids are shared between collections, so reusing one moves its faces out of the other collection (or is refused with photo_id_in_other_collection). The collection is created if missing. Costs 93 credits.",
     input: (images) => ({
       collection_id: collectionId,
       photo_id: z
@@ -61,7 +61,6 @@ export const faceTools = [
         .optional()
         .describe("Your id for the photo; search results return it. Defaults to a content hash."),
       ...imageSchemaShape(images, "photo"),
-      override: z.boolean().optional().describe("Re-index and replace the faces of a photo_id indexed before."),
       idempotency_key: idempotencyKey,
     }),
     annotations: WRITE,
@@ -69,7 +68,32 @@ export const faceTools = [
     handler: (a, { api, images }) =>
       postImage(
         api,
-        `/v1/collections/${seg(a.collection_id)}/index${a.override ? "?override=true" : ""}`,
+        `/v1/collections/${seg(a.collection_id)}/index`,
+        a,
+        images,
+        { photoId: a.photo_id },
+        a.idempotency_key,
+      ),
+  }),
+
+  defineTool({
+    name: "reindex_photo",
+    scope: "delete",
+    title: "Re-index a photo, replacing its faces",
+    description:
+      "Re-index a photo_id that was indexed before: its stored faces are PERMANENTLY replaced by the faces in the new image (an image with no usable face removes them all). There is no restore. Confirm with the user first. Costs 93 credits.",
+    input: (images) => ({
+      collection_id: collectionId,
+      photo_id: z.string().min(1).max(255).describe("The photo_id whose faces are replaced."),
+      ...imageSchemaShape(images, "photo"),
+      idempotency_key: idempotencyKey,
+    }),
+    annotations: DESTRUCTIVE,
+    billable: true,
+    handler: (a, { api, images }) =>
+      postImage(
+        api,
+        `/v1/collections/${seg(a.collection_id)}/index?override=true`,
         a,
         images,
         { photoId: a.photo_id },

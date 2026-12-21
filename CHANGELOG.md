@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Removed `create_api_key`. A new key is an unrestricted, non-expiring credential, more than an AI connection's permission should hand out; create keys in the dashboard.
+- Replacing a photo's stored faces now needs the `delete` permission and is marked destructive: `index_photo` and `submit_batch` no longer take `override`; use `reindex_photo` or `submit_reindex_batch`.
+
 ## 0.1.2
 
 - Name: the server is now "SightRadar Face Recognition API MCP Server" in the README, the npm description, the MCP Registry entry (`title`) and the `initialize` server title. No tool or behaviour changes.

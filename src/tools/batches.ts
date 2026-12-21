@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { seg } from "../client.js";
-import { defineTool, pathId, READ, WRITE } from "./define.js";
+import { defineTool, pathId, DESTRUCTIVE, READ, WRITE } from "./define.js";
 
 const batchId = z.string().uuid().describe("Batch id returned by submit_batch.");
 
@@ -25,7 +25,6 @@ export const batchTools = [
         .max(1000)
         .describe("Photos to process (1-1000)."),
       webhook_endpoint_id: z.string().optional().describe("Webhook to notify when the batch completes."),
-      override: z.boolean().optional().describe("op=index only: replace faces of photos indexed before."),
       idempotency_key: z
         .string()
         .max(255)
@@ -41,7 +40,46 @@ export const batchTools = [
           op: a.op,
           photos: a.photos,
           ...(a.webhook_endpoint_id ? { webhook_endpoint_id: a.webhook_endpoint_id } : {}),
-          ...(a.override ? { override: true } : {}),
+        },
+        idempotencyKey: a.idempotency_key,
+      }),
+  }),
+
+  defineTool({
+    name: "submit_reindex_batch",
+    scope: "delete",
+    title: "Re-index photos in a batch, replacing their faces",
+    description:
+      "Queue up to 1000 photo URLs to re-index into a collection: each photo_id (external_id) indexed before has its stored faces PERMANENTLY replaced by the faces in the new image (no usable face removes them all). There is no restore. Confirm with the user first. Each photo costs 62 credits when processed. Returns batch_id; poll get_batch.",
+    input: () => ({
+      collection_id: pathId("collection_id").describe("Collection to index into or match against."),
+      photos: z
+        .array(
+          z.object({
+            url: z.string().url().max(8192).describe("Public http(s) URL of the photo."),
+            external_id: z.string().max(255).optional().describe("Your id for the photo (becomes its photo_id). Must be unique within the batch (a repeat is refused with 400 duplicate_external_id); keep it unique across your collections too."),
+          }),
+        )
+        .min(1)
+        .max(1000)
+        .describe("Photos to process (1-1000)."),
+      webhook_endpoint_id: z.string().optional().describe("Webhook to notify when the batch completes."),
+      idempotency_key: z
+        .string()
+        .max(255)
+        .optional()
+        .describe("Reusing a key returns the original batch instead of creating a duplicate. Use a new key for each different batch."),
+    }),
+    annotations: DESTRUCTIVE,
+    billable: true,
+    handler: (a, { api }) =>
+      api.post("/v1/batches", {
+        json: {
+          collection_id: a.collection_id,
+          op: "index",
+          photos: a.photos,
+          ...(a.webhook_endpoint_id ? { webhook_endpoint_id: a.webhook_endpoint_id } : {}),
+          override: true,
         },
         idempotencyKey: a.idempotency_key,
       }),

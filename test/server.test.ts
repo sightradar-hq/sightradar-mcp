@@ -53,6 +53,26 @@ describe("listing", () => {
     expect(tools.map((t) => t.name)).not.toContain("create_api_key");
   });
 
+  it("keeps face replacement behind the delete permission, marked destructive (MC-14)", async () => {
+    const { client } = await connect(undefined, { scopes: ["read", "search", "write"] });
+    const names = (await client.listTools()).tools.map((t) => t.name);
+    expect(names).toContain("index_photo");
+    expect(names).not.toContain("reindex_photo");
+    expect(names).not.toContain("submit_reindex_batch");
+    for (const t of TOOLS.filter((x) => x.scope === "write")) {
+      expect(Object.keys(t.input({ maxBase64Bytes: 1 }))).not.toContain("override");
+    }
+    for (const n of ["reindex_photo", "submit_reindex_batch"]) {
+      const t = TOOLS.find((x) => x.name === n)!;
+      expect(t.scope).toBe("delete");
+      expect(t.annotations.destructiveHint).toBe(true);
+    }
+  });
+
+  it("never offers key creation (MC-6)", () => {
+    expect(TOOLS.map((t) => t.name)).not.toContain("create_api_key");
+  });
+
   it("offers file_path when the host can read files", async () => {
     const { client } = await connect(undefined, {
       images: { readFile: async () => ({ bytes: new Uint8Array(), filename: "x" }), maxBase64Bytes: 1 },
@@ -97,12 +117,12 @@ describe("calls", () => {
     expect(c.headers.get("idempotency-key")).toBe("k1");
   });
 
-  it("index_photo with base64 uploads multipart with the sniffed type", async () => {
+  it("reindex_photo with base64 uploads multipart with the sniffed type, always as an override", async () => {
     const { client, calls } = await connect(() => json({ indexed: 1 }));
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 1, 2, 3]).toString("base64");
     await client.callTool({
-      name: "index_photo",
-      arguments: { collection_id: "ev1", photo_id: "p9", image_base64: `data:image/jpeg;base64,${jpeg}`, override: true },
+      name: "reindex_photo",
+      arguments: { collection_id: "ev1", photo_id: "p9", image_base64: `data:image/jpeg;base64,${jpeg}` },
     });
     const c = calls[0]!;
     expect(c.url.search).toBe("?override=true");
