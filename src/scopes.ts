@@ -6,7 +6,7 @@ export const SCOPES = {
   read: "Read collections, batches, webhooks, balance and usage (free)",
   search: "Search, detect and compare faces (spends credits, stores nothing)",
   write: "Create collections, index photos, register selfies, submit batches, add webhooks (spends credits)",
-  delete: "Delete collections, photos and webhooks",
+  delete: "Delete collections, photos and webhooks, and replace a photo's faces",
   account: "Manage API keys, profile, notifications, auto-recharge, orders and team",
 } as const;
 

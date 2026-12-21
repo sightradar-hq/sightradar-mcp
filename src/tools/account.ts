@@ -53,16 +53,9 @@ export const accountTools = [
     handler: (a, { api }) => api.get("/portal/keys", { query: { status: a.status } }),
   }),
 
-  defineTool({
-    name: "create_api_key",
-    scope: "account",
-    title: "Create an API key",
-    description:
-      "Create a new API key. The full key (plaintext) is returned ONCE in this answer and cannot be retrieved later: give it to the user and remind them to store it safely. An account can have up to 50 active keys. The account owner gets a security email. Free.",
-    input: () => ({ name: z.string().min(1).max(120).optional().describe("Label shown in the key list.") }),
-    annotations: WRITE,
-    handler: (a, { api }) => api.post("/portal/keys", { json: a.name ? { name: a.name } : {} }),
-  }),
+  // No create_api_key: a new key is an unrestricted, non-expiring credential,
+  // more than any MCP connection's consent covers (review finding MC-6). Keys
+  // are made in the dashboard only.
 
   defineTool({
     name: "revoke_api_key",

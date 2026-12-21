@@ -164,7 +164,7 @@ const HINTS: Record<string, string> = {
   rate_limit_exceeded: "Too many requests (50 per second per key). Wait a moment and retry.",
   concurrency_limit_exceeded: "Too many requests at once for this account. Wait for others to finish and retry.",
   duplicate_external_id: "Two photos in this batch share an external_id. Give each photo its own external_id and submit again; nothing was charged.",
-  already_indexed: "This photo_id is already indexed. Use override=true to replace its faces, or a different photo_id.",
+  already_indexed: "This photo_id is already indexed. Use a different photo_id, or reindex_photo (delete permission; confirm with the user) to replace its faces.",
   index_in_progress: "This photo is being indexed right now. Retry in a couple of seconds.",
   duplicate_request_already_processed:
     "A request with this idempotency_key already completed and was charged once. Check the result with a free call (get_collection, list_batches) instead of retrying, or use a new key for a new request.",
