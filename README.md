@@ -125,6 +125,7 @@ Credits: 100,000 credits = US$1. Every billable tool states its price in its des
 | `index_photo` | 93 | Store a photo's faces in a collection |
 | `register_selfie` | 93 | Store a person's selfie; returns its point id and embedding |
 | `submit_batch` | 62 per photo | Up to 1000 photo URLs, index or match, processed in the background |
+| `reindex_photo` / `submit_reindex_batch` | 93 / 62 per photo | Replace the stored faces of photos indexed before (delete permission; permanent) |
 | `requeue_failed_batch_photos` | 62 per photo | Retry failed batch photos (preview, then execute) |
 | `create_collection` / `recreate_collection` | free | |
 | `create_webhook` / `replay_webhook_failures` | free | Signed deliveries for batch and deletion events |
@@ -142,7 +143,7 @@ Credits: 100,000 credits = US$1. Every billable tool states its price in its des
 
 | Tool | |
 |---|---|
-| `list_api_keys` / `create_api_key` / `revoke_api_key` | API keys |
+| `list_api_keys` / `revoke_api_key` | API keys (new keys are made in the dashboard only) |
 | `get_profile` / `update_profile` | Name and organization |
 | `get_billing_settings` / `update_auto_recharge` / `get_invoice` | Auto-recharge, orders and invoice PDFs |
 | `get_notification_settings` / `update_notification_settings` / `manage_notification_recipient` | Email alerts and extra recipients |
