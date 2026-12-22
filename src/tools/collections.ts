@@ -60,23 +60,23 @@ export const collectionTools = [
     scope: "delete",
     title: "Delete a collection",
     description:
-      "Delete a collection and every face, selfie and photo record in it. By default this is a SOFT delete: the collection is hidden at once and purged after a 7-day grace period, and restore_collection undoes it until then. immediate=true starts the purge now and cannot be undone. compliance=true records an audited erasure (GDPR/BIPA) and cannot be restored. An immediate or compliance erase of a collection that still holds faces or selfies is refused with confirmation_required until confirm_erase=true. Confirm with the user before calling this. Free.",
+      "Delete a collection and every face, selfie and photo record in it. By default this is a SOFT delete: its faces disappear from search and from the API at once, and restore_collection can bring the collection back until purge_after (7 days). After that the user can NEVER get it back. immediate=true skips the 7 days: the collection is lost to the user at once, with no restore. compliance=true does the same, records the request (GDPR/BIPA) in the audit trail, and the collection id can never be used again. The encrypted files behind deleted faces are not erased yet, so do not report a delete as proof of erasure. An immediate or compliance delete of a collection that still holds faces or selfies is refused with confirmation_required until confirm_erase=true. Confirm with the user before calling this. Free.",
     input: () => ({
       collection_id: collectionId,
-      immediate: z.boolean().optional().describe("Purge now instead of after the grace period. Irreversible."),
-      compliance: z.boolean().optional().describe("Audited legal erasure. Irreversible and never restorable."),
+      immediate: z.boolean().optional().describe("Skip the 7-day grace period. Irreversible: the collection can never be restored."),
+      compliance: z.boolean().optional().describe("Same as immediate, recorded in the audit trail as a GDPR/BIPA request, and the collection id can never be used again. Irreversible and never restorable."),
       confirm_erase: z
         .boolean()
         .optional()
         .describe(
-          "Set true once the user has confirmed they want to erase a collection that still holds faces. When the answer is confirmation_required, tell the user what will be erased, ask, and retry with this.",
+          "Set true once the user has confirmed they want to delete a collection that still holds faces. When the answer is confirmation_required, tell the user what will be deleted and whether it can be restored (a default delete: for 7 days, then never; immediate or compliance: never), ask, and retry with this.",
         ),
     }),
     annotations: DESTRUCTIVE,
     handler: async (a, { api }) => {
       const path = `/v1/collections/${seg(a.collection_id)}`;
       // The API treats immediate/compliance as explicit intent and skips its
-      // own confirmation, so an assistant could erase a full collection in one
+      // own confirmation, so an assistant could delete a full collection in one
       // call. Ask for confirm_erase first whenever it is not provably empty.
       if ((a.immediate || a.compliance) && !a.confirm_erase) {
         const held = await heldContent(api, path);
@@ -89,10 +89,10 @@ export const collectionTools = [
                   type: "text",
                   text: JSON.stringify(
                     {
-                      error: "This permanently erases a collection that still holds face data.",
+                      error: "This deletes a collection that still holds face data. It can never be restored.",
                       code: "confirmation_required",
                       ...held,
-                      hint: "Tell the user how many faces and selfies will be erased for good, ask them to confirm, then call delete_collection again with confirm_erase=true.",
+                      hint: "Tell the user how many faces and selfies they will lose for good, ask them to confirm, then call delete_collection again with confirm_erase=true.",
                     },
                     null,
                     2,
@@ -118,7 +118,7 @@ export const collectionTools = [
     scope: "read",
     title: "Check a collection deletion",
     description:
-      "Track a collection deletion: phase (not_deleting, deletion_pending, deleting, completed, blocked), whether the data is verified gone (verified_zero), purge_after, attempts and the last error. Free.",
+      "Track a collection deletion: phase (not_deleting, deletion_pending, deleting, completed, blocked), verified_zero (the faces and selfies were counted again and none can be found by search or through the API; it does not cover the encrypted stored files yet), purge_after, attempts and the last error. Free.",
     input: () => ({ collection_id: collectionId }),
     annotations: READ,
     handler: (a, { api }) => api.get(`/v1/collections/${seg(a.collection_id)}/deletion`),
@@ -129,7 +129,7 @@ export const collectionTools = [
     scope: "delete",
     title: "Restore a deleted collection",
     description:
-      "Undo a soft delete while the collection is still in its grace period (status deletion_pending). Fails once the purge has started or for a compliance erasure. Free.",
+      "Undo a soft delete while the collection is still in its grace period (status deletion_pending). Fails once the grace period has ended and the deletion has started, and always for an immediate or compliance delete. Free.",
     input: () => ({ collection_id: collectionId }),
     annotations: IDEMPOTENT_WRITE,
     handler: (a, { api }) => api.post(`/v1/collections/${seg(a.collection_id)}/restore`),
@@ -138,9 +138,9 @@ export const collectionTools = [
   defineTool({
     name: "recreate_collection",
     scope: "write",
-    title: "Recreate a purged collection",
+    title: "Recreate a deleted collection",
     description:
-      "Bring back an empty collection under the same id after it has been fully deleted (status deleted). The old faces are not recovered. Free.",
+      "Bring back an empty collection under the same id after it has been fully deleted (status deleted). The old faces are not recovered. Not possible after a compliance delete. Free.",
     input: () => ({ collection_id: collectionId }),
     annotations: IDEMPOTENT_WRITE,
     handler: (a, { api }) => api.post(`/v1/collections/${seg(a.collection_id)}/recreate`),
@@ -151,12 +151,12 @@ export const collectionTools = [
     scope: "delete",
     title: "Delete a photo's faces",
     description:
-      "Remove every face indexed from one photo. Soft by default (restore_photo undoes it); immediate=true or compliance=true is permanent. Deleting a photo that is already gone, or a photo_id that was never indexed, still answers deleted=true, so check the photo_id before telling the user something was removed. Free.",
+      "Remove every face indexed from one photo. Soft by default: restore_photo undoes it for 7 days, after that the faces can never be restored. immediate=true or compliance=true is irreversible: the photo's faces can never be restored, only indexed again. The encrypted files behind deleted faces are not erased yet, so do not report a delete as proof of erasure. Confirm with the user before calling this. Deleting a photo that is already deleted, or a photo_id that was never indexed, still answers deleted=true, so check the photo_id before telling the user something was removed. Free.",
     input: () => ({
       collection_id: collectionId,
       photo_id: pathId("photo_id").describe("The photo_id used when the photo was indexed."),
-      immediate: z.boolean().optional().describe("Remove permanently now."),
-      compliance: z.boolean().optional().describe("Audited legal erasure. Permanent."),
+      immediate: z.boolean().optional().describe("Skip the grace period. Irreversible: no restore."),
+      compliance: z.boolean().optional().describe("Same as immediate, and recorded in the audit trail as a GDPR/BIPA request. Irreversible: no restore."),
     }),
     annotations: DESTRUCTIVE,
     handler: (a, { api }) =>
@@ -169,7 +169,7 @@ export const collectionTools = [
     name: "restore_photo",
     scope: "delete",
     title: "Restore a deleted photo",
-    description: "Undo a soft photo deletion made with delete_photo. Free.",
+    description: "Undo a soft photo deletion made with delete_photo, within its 7-day grace period. Free.",
     input: () => ({
       collection_id: collectionId,
       photo_id: pathId("photo_id").describe("The photo_id that was deleted."),

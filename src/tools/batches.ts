@@ -50,7 +50,7 @@ export const batchTools = [
     scope: "delete",
     title: "Re-index photos in a batch, replacing their faces",
     description:
-      "Queue up to 1000 photo URLs to re-index into a collection: each photo_id (external_id) indexed before has its stored faces PERMANENTLY replaced by the faces in the new image (no usable face removes them all). There is no restore. Confirm with the user first. Each photo costs 62 credits when processed. Returns batch_id; poll get_batch.",
+      "Queue up to 1000 photo URLs to re-index into a collection: each photo_id (external_id) indexed before has its stored faces IRREVERSIBLY replaced by the faces in the new image (no usable face removes them all). There is no restore. Confirm with the user first. Each photo costs 62 credits when processed. Returns batch_id; poll get_batch.",
     input: () => ({
       collection_id: pathId("collection_id").describe("Collection to index into or match against."),
       photos: z
