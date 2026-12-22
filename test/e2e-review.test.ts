@@ -142,6 +142,10 @@ describe("descriptions (#4, #9, #17)", () => {
     expect(by("submit_batch")).toMatch(/op=match results .* only to a webhook/);
     expect(by("delete_photo")).toMatch(/never indexed, still answers deleted=true/);
     expect(by("delete_collection")).toMatch(/confirmation_required until confirm_erase=true/);
+    expect(by("register_selfie")).toMatch(/Only with that person's consent/);
+    expect(by("search_faces")).toMatch(/only with their consent/);
+    for (const n of ["index_photo", "submit_batch"]) expect(by(n)).toMatch(/only photos the user has the right to process/);
+    expect(client.getInstructions()).toMatch(/only with that person's consent/);
     const res = await client.readResource({ uri: "sightradar://docs/pricing-and-limits" });
     expect(JSON.stringify(res)).not.toMatch(/10 billable requests in flight/);
   });

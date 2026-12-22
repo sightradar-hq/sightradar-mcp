@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The consent rule from our acceptable use policy is now written where the model reads it: the server instructions and the `register_selfie`, `search_faces`, `index_photo` and `submit_batch` descriptions say to process only photos the user has the right to process, and to register or search with a person's selfie only with that person's consent. No tool or behaviour changes.
+
 ## 0.2.0
 
 - Removed `create_api_key`. A new key is an unrestricted, non-expiring credential, more than an AI connection's permission should hand out; create keys in the dashboard.
