@@ -51,7 +51,7 @@ export const faceTools = [
     scope: "write",
     title: "Index a photo",
     description:
-      "Detect every face in a photo and store them in a collection so they can be found later by search_faces. Returns each face's point_id, bounding box (ratios of image width/height), detection score and pixel size. Faces below the quality gate (det_score < 0.6 or under 24 px) are counted as rejected. Indexing the same photo_id twice fails with already_indexed; replacing a photo's faces is reindex_photo (needs the delete permission). Use a photo_id that is unique across all your collections: on some older accounts photo ids are shared between collections, so reusing one moves its faces out of the other collection (or is refused with photo_id_in_other_collection). The collection is created if missing. Costs 93 credits.",
+      "Detect every face in a photo and store them in a collection so they can be found later by search_faces. Returns each face's point_id, bounding box (ratios of image width/height), detection score and pixel size. Faces below the quality gate (det_score < 0.6 or under 24 px) are counted as rejected. Indexing the same photo_id twice fails with already_indexed; replacing a photo's faces is reindex_photo (needs the delete permission). Use a photo_id that is unique across all your collections: on some older accounts photo ids are shared between collections, so reusing one moves its faces out of the other collection (or is refused with photo_id_in_other_collection). The collection is created if missing. Index only photos the user has the right to process. Costs 93 credits.",
     input: (images) => ({
       collection_id: collectionId,
       photo_id: z
@@ -106,7 +106,7 @@ export const faceTools = [
     scope: "search",
     title: "Search a collection by face",
     description:
-      "Find the photos in a collection that contain the person in a query image (typically a selfie) or a 512-number embedding. Returns matches [{photo_id, score}] best first, plus photo_ids. When nothing matches, `reason` says why: no_face (no face found in the query) or low_quality_selfie. Costs 93 credits.",
+      "Find the photos in a collection that contain the person in a query image (typically a selfie) or a 512-number embedding. Returns matches [{photo_id, score}] best first, plus photo_ids. When nothing matches, `reason` says why: no_face (no face found in the query) or low_quality_selfie. Search for a person only with their consent; the intended use is people finding their own photos. Costs 93 credits.",
     input: (images) => ({
       collection_id: collectionId,
       ...imageSchemaShape(images, "query face image"),
@@ -159,7 +159,7 @@ export const faceTools = [
     scope: "write",
     title: "Register a selfie",
     description:
-      "Store a user's selfie in a collection so they can be matched against its photos. Returns face_found, the selfie's point_id (use with search_by_point_id) and its 512-number embedding. face_found=false with reason=no_face means no face was found; a face that fails the quality gate (det_score < 0.6 or under 24 px) is refused with HTTP 422 and not stored. Retrying with the same idempotency_key returns the original point_id without a second charge. Costs 93 credits.",
+      "Store a user's selfie in a collection so they can be matched against its photos. Only with that person's consent: a face is personal data. Returns face_found, the selfie's point_id (use with search_by_point_id) and its 512-number embedding. face_found=false with reason=no_face means no face was found; a face that fails the quality gate (det_score < 0.6 or under 24 px) is refused with HTTP 422 and not stored. Retrying with the same idempotency_key returns the original point_id without a second charge. Costs 93 credits.",
     input: (images) => ({
       collection_id: collectionId,
       user_id: z.string().min(1).max(255).describe("Your id for the person (required)."),
