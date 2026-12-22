@@ -81,7 +81,7 @@ export const faceTools = [
     scope: "delete",
     title: "Re-index a photo, replacing its faces",
     description:
-      "Re-index a photo_id that was indexed before: its stored faces are PERMANENTLY replaced by the faces in the new image (an image with no usable face removes them all). There is no restore. Confirm with the user first. Costs 93 credits.",
+      "Re-index a photo_id that was indexed before: its stored faces are IRREVERSIBLY replaced by the faces in the new image (an image with no usable face removes them all). There is no restore. Confirm with the user first. Costs 93 credits.",
     input: (images) => ({
       collection_id: collectionId,
       photo_id: z.string().min(1).max(255).describe("The photo_id whose faces are replaced."),

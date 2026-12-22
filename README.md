@@ -125,7 +125,7 @@ Credits: 100,000 credits = US$1. Every billable tool states its price in its des
 | `index_photo` | 93 | Store a photo's faces in a collection |
 | `register_selfie` | 93 | Store a person's selfie; returns its point id and embedding |
 | `submit_batch` | 62 per photo | Up to 1000 photo URLs, index or match, processed in the background |
-| `reindex_photo` / `submit_reindex_batch` | 93 / 62 per photo | Replace the stored faces of photos indexed before (delete permission; permanent) |
+| `reindex_photo` / `submit_reindex_batch` | 93 / 62 per photo | Replace the stored faces of photos indexed before (delete permission; irreversible) |
 | `requeue_failed_batch_photos` | 62 per photo | Retry failed batch photos (preview, then execute) |
 | `create_collection` / `recreate_collection` | free | |
 | `create_webhook` / `replay_webhook_failures` | free | Signed deliveries for batch and deletion events |
@@ -134,7 +134,7 @@ Credits: 100,000 credits = US$1. Every billable tool states its price in its des
 
 | Tool | |
 |---|---|
-| `delete_collection` | Soft delete with a 7-day restore window by default; `immediate` or `compliance` erase permanently |
+| `delete_collection` | Soft delete with a 7-day restore window by default; `immediate` or `compliance` can never be undone |
 | `restore_collection` | Undo a soft delete |
 | `delete_photo` / `restore_photo` | Remove or restore one photo's faces |
 | `delete_webhook` | Stop deliveries to an endpoint |
@@ -183,7 +183,8 @@ Files and base64 data are checked to be real images before anything is uploaded.
 ## Safety
 
 - Tools carry MCP annotations (`readOnlyHint`, `destructiveHint`), so clients can ask before destructive calls.
-- Deletes are soft by default. Permanent erasure needs `immediate` or `compliance` to be set explicitly.
+- Deletes are soft by default and can be restored for 7 days; after that the data can never be restored. A delete that is irreversible at once needs `immediate` or `compliance` to be set explicitly.
+- Deleted faces disappear from search and from the API at once. The encrypted files behind them stay in SightRadar's private storage for now: the step that erases them permanently is not running yet. [Deleting data](https://sightradar.com/docs/guides/deleting-data) has the current state.
 - Scopes limit what a connection can do. A `read`-only connection cannot spend credits or change data.
 - The local server reads files only inside `SIGHTRADAR_FILE_ROOTS`, after resolving symlinks, and only image files.
 - API errors come back as tool results with the error code, a hint and the request id, never as stack traces.
