@@ -53,7 +53,6 @@ A billable call that fails before the engine answers is refunded. A search_by_po
 - delete_collection and delete_photo are soft by default: deleted faces disappear from search and from the API at once. restore_collection and restore_photo undo it during the 7-day grace period; after that the user can never get the data back.
 - immediate=true skips the grace period; compliance=true also records the request in the audit trail. Neither can ever be undone.
 - get_deletion_status shows the progress; phase=completed with verified_zero=true means the faces and selfies were counted again and none can be found by search or through the API.
-- The encrypted files behind deleted faces stay in SightRadar's private storage for now: the step that erases them permanently is not running yet. Say so when a user asks for erasure or for proof of it.
 `;
 }
 

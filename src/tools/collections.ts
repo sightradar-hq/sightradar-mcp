@@ -60,7 +60,7 @@ export const collectionTools = [
     scope: "delete",
     title: "Delete a collection",
     description:
-      "Delete a collection and every face, selfie and photo record in it. By default this is a SOFT delete: its faces disappear from search and from the API at once, and restore_collection can bring the collection back until purge_after (7 days). After that the user can NEVER get it back. immediate=true skips the 7 days: the collection is lost to the user at once, with no restore. compliance=true does the same, records the request (GDPR/BIPA) in the audit trail, and the collection id can never be used again. The encrypted files behind deleted faces are not erased yet, so do not report a delete as proof of erasure. An immediate or compliance delete of a collection that still holds faces or selfies is refused with confirmation_required until confirm_erase=true. Confirm with the user before calling this. Free.",
+      "Delete a collection and every face, selfie and photo record in it. By default this is a SOFT delete: its faces disappear from search and from the API at once, and restore_collection can bring the collection back until purge_after (7 days). After that the user can NEVER get it back. immediate=true skips the 7 days: the collection is lost to the user at once, with no restore. compliance=true does the same, records the request (GDPR/BIPA) in the audit trail, and the collection id can never be used again. An immediate or compliance delete of a collection that still holds faces or selfies is refused with confirmation_required until confirm_erase=true. Confirm with the user before calling this. Free.",
     input: () => ({
       collection_id: collectionId,
       immediate: z.boolean().optional().describe("Skip the 7-day grace period. Irreversible: the collection can never be restored."),
@@ -118,7 +118,7 @@ export const collectionTools = [
     scope: "read",
     title: "Check a collection deletion",
     description:
-      "Track a collection deletion: phase (not_deleting, deletion_pending, deleting, completed, blocked), verified_zero (the faces and selfies were counted again and none can be found by search or through the API; it does not cover the encrypted stored files yet), purge_after, attempts and the last error. Free.",
+      "Track a collection deletion: phase (not_deleting, deletion_pending, deleting, completed, blocked), verified_zero (the faces and selfies were counted again and none can be found by search or through the API), purge_after, attempts and the last error. Free.",
     input: () => ({ collection_id: collectionId }),
     annotations: READ,
     handler: (a, { api }) => api.get(`/v1/collections/${seg(a.collection_id)}/deletion`),
@@ -151,7 +151,7 @@ export const collectionTools = [
     scope: "delete",
     title: "Delete a photo's faces",
     description:
-      "Remove every face indexed from one photo. Soft by default: restore_photo undoes it for 7 days, after that the faces can never be restored. immediate=true or compliance=true is irreversible: the photo's faces can never be restored, only indexed again. The encrypted files behind deleted faces are not erased yet, so do not report a delete as proof of erasure. Confirm with the user before calling this. Deleting a photo that is already deleted, or a photo_id that was never indexed, still answers deleted=true, so check the photo_id before telling the user something was removed. Free.",
+      "Remove every face indexed from one photo. Soft by default: restore_photo undoes it for 7 days, after that the faces can never be restored. immediate=true or compliance=true is irreversible: the photo's faces can never be restored, only indexed again. Confirm with the user before calling this. Deleting a photo that is already deleted, or a photo_id that was never indexed, still answers deleted=true, so check the photo_id before telling the user something was removed. Free.",
     input: () => ({
       collection_id: collectionId,
       photo_id: pathId("photo_id").describe("The photo_id used when the photo was indexed."),

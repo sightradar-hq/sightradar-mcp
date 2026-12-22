@@ -2,10 +2,8 @@ import { describe, it, expect } from "vitest";
 import { connect } from "./helpers.js";
 
 // Two rules for the texts an assistant reads. The user must be warned that a
-// delete cannot be taken back, and must not be told that the stored files are
-// erased: today a delete takes faces out of search and out of the API, and the
-// encrypted files behind them stay. When an erase job runs, change the texts and
-// the second rule together.
+// delete cannot be taken back. The texts say only what the user can do and see:
+// no claim that data is erased, and nothing about how it is stored.
 describe("what the server says about deleting", () => {
   it("warns that a delete cannot be restored and that the user must confirm", async () => {
     const { client } = await connect();
@@ -22,13 +20,12 @@ describe("what the server says about deleting", () => {
     expect(client.getInstructions()).toMatch(/Always confirm deletes with the user/);
   });
 
-  it("never says the stored data is erased", async () => {
+  it("claims no erasure and does not describe the storage", async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
     const res = await client.readResource({ uri: "sightradar://docs/pricing-and-limits" });
     const all = [JSON.stringify(tools), client.getInstructions(), JSON.stringify(res)].join("\n");
-    expect(all).not.toMatch(/purged|purges|permanently erase|verified gone|faces are gone|erased for good/i);
-    expect(client.getInstructions()).toMatch(/not erased yet/);
-    expect(JSON.stringify(res)).toMatch(/not running yet/);
+    expect(all).not.toMatch(/purged|purges|permanently erase|verified gone|faces are gone|erased for good|audited (legal )?erasure/i);
+    expect(all).not.toMatch(/encrypted|stored files|private storage|not erased yet|not running yet|proof of erasure/i);
   });
 });
