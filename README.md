@@ -184,7 +184,6 @@ Files and base64 data are checked to be real images before anything is uploaded.
 
 - Tools carry MCP annotations (`readOnlyHint`, `destructiveHint`), so clients can ask before destructive calls.
 - Deletes are soft by default and can be restored for 7 days; after that the data can never be restored. A delete that is irreversible at once needs `immediate` or `compliance` to be set explicitly.
-- Deleted faces disappear from search and from the API at once. The encrypted files behind them stay in SightRadar's private storage for now: the step that erases them permanently is not running yet. [Deleting data](https://sightradar.com/docs/guides/deleting-data) has the current state.
 - Scopes limit what a connection can do. A `read`-only connection cannot spend credits or change data.
 - The local server reads files only inside `SIGHTRADAR_FILE_ROOTS`, after resolving symlinks, and only image files.
 - API errors come back as tool results with the error code, a hint and the request id, never as stack traces.
